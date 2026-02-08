@@ -1,0 +1,862 @@
+[gd_scene load_steps=34 format=1]
+
+[ext_resource path="res://scripts/hud.gd" type="Script" id=1]
+[ext_resource path="res://scenes/avail_screen.tscn" type="PackedScene" id=2]
+[ext_resource path="res://scenes/button_utilities.tscn" type="PackedScene" id=3]
+[ext_resource path="res://fonts/level_score.fnt" type="BitmapFont" id=4]
+[ext_resource path="res://scripts/score.gd" type="Script" id=5]
+[ext_resource path="res://scripts/best_score.gd" type="Script" id=6]
+[ext_resource path="res://sprites/left_arrow.png" type="Texture" id=7]
+[ext_resource path="res://sprites/restart.png" type="Texture" id=8]
+[ext_resource path="res://sprites/menu1.png" type="Texture" id=9]
+[ext_resource path="res://sprites/right_arrow.png" type="Texture" id=10]
+[ext_resource path="res://scripts/end_polygon.gd" type="Script" id=11]
+[ext_resource path="res://fonts/end_menu_title.fnt" type="BitmapFont" id=12]
+[ext_resource path="res://fonts/end_menu_moves.fnt" type="BitmapFont" id=13]
+[ext_resource path="res://sprites/restart_big.png" type="Texture" id=14]
+[ext_resource path="res://sprites/next_big.png" type="Texture" id=15]
+[ext_resource path="res://fonts/level_label.fnt" type="BitmapFont" id=16]
+[ext_resource path="res://scenes/popup_rate_contact2.tscn" type="PackedScene" id=17]
+[ext_resource path="res://scenes/popup_hi_score.tscn" type="PackedScene" id=18]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends VBoxContainer
+
+func _ready():
+	var hud = utils.get_main_node().get_node(\"hud\")
+	hud.connect(\"hud_opacity_changed\", self, \"_on_hud_opacity_changed\")
+	pass
+
+func _on_hud_opacity_changed(opacity):
+	set_opacity(opacity)
+"
+
+[sub_resource type="GDScript" id=2]
+
+script/source = "extends HBoxContainer
+
+func _ready():
+	var hud = utils.get_main_node().get_node(\"hud\")
+	hud.connect(\"hud_colour_changed\", self, \"_on_hud_colour_changed\")
+	hud.connect(\"hud_opacity_changed\", self, \"_on_hud_opacity_changed\")
+	hud.connect(\"disable_hud_buttons\", self, \"_on_disable_hud_buttons\")
+	pass
+
+func _on_hud_colour_changed(colour):
+	for child in get_children():
+		child.set_modulate(colour)
+
+func _on_hud_opacity_changed(opacity):
+	set_opacity(opacity)
+
+func _on_disable_hud_buttons():
+	for child in get_children():
+		child.set_block_signals(true)
+
+"
+
+[sub_resource type="GDScript" id=3]
+
+script/source = "extends TextureButton
+
+var button_disabled = false
+
+func _ready():
+	utils.get_main_node().connect(\"node_ready\", self, \"_on_level_ready\")
+
+func _on_level_ready():
+	if utils.get_main_node().has_prev_level() and not button_disabled:
+		connect(\"pressed\", utils.get_main_node(), \"load_prev_level\")
+	else:
+		set_opacity(0.2)
+	pass
+
+func disable_button():
+	button_disabled = true
+"
+
+[sub_resource type="GDScript" id=4]
+
+script/source = "# script: restart_button (built-in)
+
+extends TextureButton
+
+func _ready():
+	set_process_input(true)
+	connect(\"pressed\", self, \"restart_level\")
+	pass
+
+func _input(event):
+	if event.is_action_pressed(\"restart\"):
+		restart_level()
+	pass
+
+func restart_level():
+	utils.get_main_node().restart_level()
+	pass
+
+
+func disable_button():
+	set_opacity(0.2)
+	disconnect(\"pressed\", self, \"restart_level\")
+"
+
+[sub_resource type="GDScript" id=5]
+
+script/source = "extends TextureButton
+
+func _ready():
+	set_process_input(true)
+	connect(\"pressed\", self, \"go_to_menu\")
+	pass
+
+func _input(event):
+	if event.is_action_pressed(\"escape\"):
+		go_to_menu()
+	pass
+
+func go_to_menu():
+	utils.get_main_node().load_level_select_menu()
+
+func disable_button():
+	set_opacity(0.2)
+	disconnect(\"pressed\", utils.get_main_node(), \"load_level_select_menu\")"
+
+[sub_resource type="GDScript" id=6]
+
+script/source = "extends TextureButton
+
+var button_disabled = false
+
+func _ready():
+	utils.get_main_node().connect(\"node_ready\", self, \"_on_level_ready\")
+
+func _on_level_ready():
+	if utils.get_main_node().has_next_level() and not button_disabled:
+		connect(\"pressed\", utils.get_main_node(), \"load_next_level\")
+	else:
+		set_opacity(0.2)
+	pass
+
+func disable_button():
+	button_disabled = true"
+
+[sub_resource type="GDScript" id=7]
+
+script/source = "# script: end_menu
+
+extends VBoxContainer
+
+const LABEL_0 = \"PERFECT!\"
+const LABEL_1 = \"Great!\"
+const LABEL_2 = \"Complete\"
+
+signal ready
+
+func _ready():
+	get_parent().connect(\"hud_screen_ready\", self, \"_on_hud_screen_ready\")
+
+func _on_hud_screen_ready():
+	# Hide all children
+	for child in get_children():
+		if child.get_name() == \"anim\":
+			continue
+		child.hide()
+	emit_signal(\"ready\")
+	pass
+
+func display_end_menu():
+	show()
+	var anim = get_node(\"anim\")
+	anim.play(\"end_level\")
+	
+	if analysis.show_popup_rate_contact():
+		show_rate_contact_popup()
+	else:
+		anim.connect(\"finished\", self, \"activate_buttons\")
+	pass
+
+func show_rate_contact_popup():
+	var popup = get_parent().get_node(\"popup_rate_contact\")
+	var anim = get_node(\"anim\")
+	anim.connect(\"finished\", popup, \"popup\")
+	popup.connect(\"popup_closed\", self, \"activate_buttons\")
+	
+
+func activate_buttons():
+	for child in find_node(\"hbox\").get_children():
+		child.activate_button()
+	pass
+
+func show_children():
+	# Show all child nodes except for the anim node
+	for child in get_children():
+		if child.get_name() == \"anim\":
+			continue
+		child.show()
+	pass
+
+# Set the text in the end menu screen. Changes based on number of moves
+func set_finish_colour(val):
+	var lbl_end = find_node(\"lbl_end\")
+	if val == 0:
+		lbl_end.set_text(LABEL_0)
+	elif val == 1:
+		lbl_end.set_text(LABEL_1)
+	elif val == 2:
+		lbl_end.set_text(LABEL_2)
+	else:
+		asset(false)
+	pass"
+
+[sub_resource type="GDScript" id=8]
+
+script/source = "extends Container
+
+func _ready():
+	get_parent().connect(\"ready\", self, \"_on_parent_ready\")
+	pass
+
+func _on_parent_ready():
+	set_anchor_and_margin(MARGIN_BOTTOM, ANCHOR_RATIO, 0.501)"
+
+[sub_resource type="GDScript" id=9]
+
+script/source = "extends Label
+
+onready var hud = utils.get_main_node().get_node(\"hud\")
+onready var lvl = utils.get_main_node()
+
+func _ready():
+	hud.connect(\"end_level\", self, \"_on_level_end\")
+	pass
+
+func _on_level_end():
+	var best_score = save_manager.get_n_moves(lvl.level_name)
+	
+	var str1 = \"moves: \" + str(hud.score.get_score())
+	
+	if best_score < hud.score.get_score():
+		var str2 = \"hi-score: \" + str(best_score)
+		str1 = str1 + \"    \" + str2
+	set_text(str1)"
+
+[sub_resource type="GDScript" id=10]
+
+script/source = "extends Container
+
+func _ready():
+	get_parent().connect(\"ready\", self, \"_on_parent_ready\")
+	pass
+
+func _on_parent_ready():
+	set_anchor_and_margin(MARGIN_TOP, ANCHOR_RATIO, 0.499)
+	set_anchor_and_margin(MARGIN_BOTTOM, ANCHOR_END, 0.0)"
+
+[sub_resource type="GDScript" id=11]
+
+script/source = "# script: restart_level
+
+extends TextureButton
+
+func _ready():
+	set_disabled(true)
+	connect(\"pressed\", self, \"restart_level\")
+	pass
+
+func activate_button():
+	set_disabled(false)
+	set_process_input(true)
+	pass
+
+# Also map any restart action that to button, in addition to pressing
+# button
+func _input(event):
+	if event.is_action_pressed(\"restart\"):
+		restart_level()
+	if event.is_action_pressed(\"left\"):
+		restart_level()
+	pass
+
+func restart_level():
+	utils.get_main_node().restart_level()
+	pass"
+
+[sub_resource type="GDScript" id=12]
+
+script/source = "# script: end_level
+
+extends TextureButton
+
+func _ready():
+	set_disabled(true)
+	connect(\"pressed\", self, \"next_level\")
+	pass
+
+func activate_button():
+	set_disabled(false)
+	set_process_input(true)
+	pass
+
+# Also map any next level action that to button, in addition to pressing
+# button
+func _input(event):
+	if event.is_action_pressed(\"right\") || event.is_action_pressed(\"ui_accept\"):
+		next_level()
+	pass
+
+func next_level():
+	if utils.get_main_node().has_next_level():
+		utils.get_main_node().load_next_level()
+	else:
+		utils.get_main_node().load_level_select_menu()
+"
+
+[sub_resource type="Animation" id=13]
+
+length = 0.5
+loop = false
+step = 0.05
+tracks/0/type = "value"
+tracks/0/path = NodePath("bot_cntr_end/hbox:visibility/opacity")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 1, 1 ),
+"update": 0,
+"values": [ 0.0, 1.0 ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("bot_cntr_end/hbox:rect/pos")
+tracks/1/interp = 1
+tracks/1/imported = false
+tracks/1/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 0.25, 0.25 ),
+"update": 0,
+"values": [ Vector2( -13, 0 ), Vector2( 187, 0 ) ]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("top_cntr_end/cntr_text_end:visibility/opacity")
+tracks/2/interp = 1
+tracks/2/imported = false
+tracks/2/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 1, 1 ),
+"update": 0,
+"values": [ 0.0, 1.0 ]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("top_cntr_end/cntr_text_end:rect/pos")
+tracks/3/interp = 1
+tracks/3/imported = false
+tracks/3/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 0.25, 1 ),
+"update": 0,
+"values": [ Vector2( 200, 0 ), Vector2( 0, 0 ) ]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("top_cntr_end/poly_right:transform/pos")
+tracks/4/interp = 1
+tracks/4/imported = false
+tracks/4/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 0.297302, 1 ),
+"update": 0,
+"values": [ Vector2( 940, 0 ), Vector2( 0, 0 ) ]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("bot_cntr_end/poly_left:transform/pos")
+tracks/5/interp = 1
+tracks/5/imported = false
+tracks/5/keys = {
+"times": FloatArray( 0, 0.5 ),
+"transitions": FloatArray( 0.297302, 1 ),
+"update": 0,
+"values": [ Vector2( -500, 0 ), Vector2( 0, 0 ) ]
+}
+tracks/6/type = "method"
+tracks/6/path = NodePath(".")
+tracks/6/interp = 1
+tracks/6/imported = false
+tracks/6/keys = {
+"times": FloatArray( 0 ),
+"transitions": FloatArray( 1 ),
+"values": [ {
+"args": [  ],
+"method": "show_children"
+} ]
+}
+
+[sub_resource type="GDScript" id=14]
+
+script/source = "extends AnimationPlayer
+
+var poly_overhang
+var cntr_offset_fraction = 0.25
+var cntr_offset
+
+func _ready():
+	get_parent().connect(\"ready\", self, \"_on_end_menu_ready\")
+
+func _on_end_menu_ready():
+
+	var res = utils.get_resolution()
+	var cntr_offset = res.x * cntr_offset_fraction
+	
+	var anim = get_animation(\"end_level\")
+	
+	var poly_left_pos  = anim.find_track(\"bot_cntr_end/poly_left:transform/pos\")
+	var poly_right_pos = anim.find_track(\"top_cntr_end/poly_right:transform/pos\")
+	var hbox_left_pos = anim.find_track(\"bot_cntr_end/hbox:rect/pos\")
+	var end_text_pos   = anim.find_track(\"top_cntr_end/cntr_text_end:rect/pos\")
+	
+	# Set left and right polygons
+	poly_overhang = get_parent().find_node(\"poly_right\").overhang
+	anim.track_set_key_value(poly_right_pos, 0, Vector2( res.x + poly_overhang, 0.0))
+	anim.track_set_key_value(poly_left_pos,  0, Vector2(-res.x - poly_overhang, 0.0))
+	
+	# Set hbox containing buttons
+	var pos = get_parent().find_node(\"hbox\").get_pos()
+	anim.track_set_key_value(hbox_left_pos, 0, Vector2( -cntr_offset + pos.x, 0.0))
+	anim.track_set_key_value(hbox_left_pos, 1, pos)
+	
+	# Set cntr with text
+	var pos = get_parent().find_node(\"cntr_text_end\").get_pos()
+	anim.track_set_key_value(end_text_pos, 0, Vector2( cntr_offset + pos.x, 0.0))
+	anim.track_set_key_value(end_text_pos, 1, pos)
+	pass
+"
+
+[sub_resource type="GDScript" id=15]
+
+script/source = "extends Label
+
+var y_pos = 15.0
+
+func _ready():
+	var hud = utils.get_main_node().get_node(\"hud\")
+	hud.connect(\"hud_opacity_changed\", self, \"_on_hud_opacity_changed\")
+	hud.connect(\"hud_colour_changed\", self, \"_on_hud_colour_changed\")
+	utils.get_main_node().connect(\"node_ready\", self, \"_on_level_ready\")
+	pass
+
+func _on_level_ready():
+	var pack = stage_manager.get_level_pack()
+	var number = level_order.get_number_of_level(utils.get_main_node().level_name)
+	if pack != null:
+		set_text(pack + \" - \" + str(number))
+	if utils.is_device_iphone_x():
+		set_pos(Vector2(get_pos().x, utils.get_top_iphone_x_offset() + y_pos))
+
+func _on_hud_opacity_changed(opacity):
+	set_opacity(opacity)
+
+func _on_hud_colour_changed(colour):
+	set(\"custom_colors/font_color\", colour)
+	pass"
+
+[node name="hud" type="CanvasLayer"]
+
+layer = 1
+offset = Vector2( 0, 0 )
+rotation = 0.0
+scale = Vector2( 1, 1 )
+script/script = ExtResource( 1 )
+
+[node name="twn_colour" type="Tween" parent="."]
+
+playback/process_mode = 1
+playback/active = false
+playback/repeat = false
+playback/speed = 1.0
+
+[node name="avail_screen" parent="." instance=ExtResource( 2 )]
+
+[node name="top_cntr" type="Container" parent="avail_screen"]
+
+anchor/right = 1
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 1.0
+margin/bottom = 160.0
+
+[node name="button_utilities" parent="avail_screen/top_cntr" instance=ExtResource( 3 )]
+
+margin/bottom = 100.0
+
+[node name="score_cntr" type="VBoxContainer" parent="avail_screen/top_cntr"]
+
+anchor/right = 2
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 15.0
+margin/top = 15.0
+margin/right = 0.25
+margin/bottom = 1.0
+alignment = 0
+script/script = SubResource( 1 )
+
+[node name="score" type="Label" parent="avail_screen/top_cntr/score_cntr"]
+
+rect/min_size = Vector2( 134, 60 )
+focus/ignore_mouse = true
+focus/stop_mouse = false
+size_flags/horizontal = 0
+size_flags/vertical = 0
+margin/left = 19.0
+margin/top = 0.0
+margin/right = 153.0
+margin/bottom = 70.0
+custom_fonts/font = ExtResource( 4 )
+text = "0"
+valign = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+script/script = ExtResource( 5 )
+
+[node name="best_score" type="Label" parent="avail_screen/top_cntr/score_cntr"]
+
+rect/min_size = Vector2( 134, 60 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 0
+size_flags/vertical = 0
+margin/left = 19.0
+margin/top = 74.0
+margin/right = 153.0
+margin/bottom = 144.0
+custom_fonts/font = ExtResource( 4 )
+text = "0"
+valign = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+script/script = ExtResource( 6 )
+COLOUR_0 = Color( 1, 0.835294, 0, 1 )
+COLOUR_1 = Color( 0.321569, 0.709804, 1, 1 )
+COLOUR_2 = Color( 0.956863, 0.929412, 0.843137, 1 )
+
+[node name="bottom_cntr" type="HBoxContainer" parent="avail_screen"]
+
+anchor/top = 1
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 130.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_constants/separation = 60
+alignment = 1
+script/script = SubResource( 2 )
+
+[node name="prev_level" type="TextureButton" parent="avail_screen/bottom_cntr"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 85.0
+margin/top = 0.0
+margin/right = 185.0
+margin/bottom = 130.0
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 7 )
+params/resize_mode = 0
+params/stretch_mode = 0
+script/script = SubResource( 3 )
+
+[node name="restart_button" type="TextureButton" parent="avail_screen/bottom_cntr"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 245.0
+margin/top = 0.0
+margin/right = 345.0
+margin/bottom = 130.0
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 8 )
+params/resize_mode = 0
+params/stretch_mode = 6
+script/script = SubResource( 4 )
+
+[node name="menu" type="TextureButton" parent="avail_screen/bottom_cntr"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 405.0
+margin/top = 0.0
+margin/right = 505.0
+margin/bottom = 130.0
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 9 )
+params/resize_mode = 0
+params/stretch_mode = 5
+script/script = SubResource( 5 )
+
+[node name="next_level" type="TextureButton" parent="avail_screen/bottom_cntr"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 565.0
+margin/top = 0.0
+margin/right = 665.0
+margin/bottom = 130.0
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 10 )
+params/resize_mode = 0
+params/stretch_mode = 0
+script/script = SubResource( 6 )
+
+[node name="end_menu" type="VBoxContainer" parent="avail_screen"]
+
+editor/display_folded = true
+anchor/top = 2
+anchor/right = 2
+anchor/bottom = 2
+rect/min_size = Vector2( 570, 350 )
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+size_flags/stretch_ratio = 15.0
+margin/left = 0.0
+margin/top = 0.3
+margin/right = 1.0
+margin/bottom = 0.6
+custom_constants/separation = 0
+alignment = 0
+script/script = SubResource( 7 )
+
+[node name="top_cntr_end" type="Container" parent="avail_screen/end_menu"]
+
+rect/min_size = Vector2( 0, 150 )
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 750.0
+margin/bottom = 200.0
+script/script = SubResource( 8 )
+
+[node name="poly_right" type="Polygon2D" parent="avail_screen/end_menu/top_cntr_end"]
+
+z/z = -1
+polygon = Vector2Array( 750, 0, -190, 0, 0, 201, 750, 201 )
+uv = Vector2Array(  )
+color = Color( 0, 0, 0, 1 )
+vertex_colors = ColorArray(  )
+offset = Vector2( 0, 0 )
+texture/texture = null
+texture/offset = Vector2( 0, 0 )
+texture/scale = Vector2( 1, 1 )
+texture/rotation = 0.0
+invert/enable = false
+invert/border = 100.0
+script/script = ExtResource( 11 )
+
+[node name="cntr_text_end" type="VBoxContainer" parent="avail_screen/end_menu/top_cntr_end"]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = -12.0
+alignment = 1
+
+[node name="lbl_end" type="Label" parent="avail_screen/end_menu/top_cntr_end/cntr_text_end"]
+
+rect/min_size = Vector2( 0, 125 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 1
+margin/left = 0.0
+margin/top = 17.0
+margin/right = 750.0
+margin/bottom = 145.0
+custom_fonts/font = ExtResource( 12 )
+text = "Complete"
+align = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="lbl_moves_end" type="Label" parent="avail_screen/end_menu/top_cntr_end/cntr_text_end"]
+
+rect/min_size = Vector2( 0, 45 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 167.0
+margin/right = 750.0
+margin/bottom = 212.0
+custom_fonts/font = ExtResource( 13 )
+text = "moves: 12    hi-score: 3"
+align = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+script/script = SubResource( 9 )
+
+[node name="bot_cntr_end" type="Container" parent="avail_screen/end_menu"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 0.0
+margin/top = 200.0
+margin/right = 750.0
+margin/bottom = 400.0
+script/script = SubResource( 10 )
+
+[node name="poly_left" type="Polygon2D" parent="avail_screen/end_menu/bot_cntr_end"]
+
+z/z = -1
+polygon = Vector2Array( 0, 0, 750, 0, 940, 200, 0, 200 )
+uv = Vector2Array(  )
+color = Color( 0, 0, 0, 1 )
+vertex_colors = ColorArray(  )
+offset = Vector2( 0, 0 )
+texture/texture = null
+texture/offset = Vector2( 0, 0 )
+texture/scale = Vector2( 1, 1 )
+texture/rotation = 0.0
+invert/enable = false
+invert/border = 100.0
+script/script = ExtResource( 11 )
+
+[node name="hbox" type="HBoxContainer" parent="avail_screen/end_menu/bot_cntr_end"]
+
+anchor/left = 2
+anchor/right = 2
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.249333
+margin/top = 0.0
+margin/right = 0.757333
+margin/bottom = 0.0
+custom_constants/separation = 0
+alignment = 1
+
+[node name="restart_level" type="TextureButton" parent="avail_screen/end_menu/bot_cntr_end/hbox"]
+
+rect/min_size = Vector2( 0, 200 )
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 190.0
+margin/bottom = 200.0
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 14 )
+params/resize_mode = 1
+params/stretch_mode = 6
+script/script = SubResource( 11 )
+
+[node name="next_level" type="TextureButton" parent="avail_screen/end_menu/bot_cntr_end/hbox"]
+
+rect/min_size = Vector2( 0, 200 )
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 2
+margin/left = 190.0
+margin/top = 0.0
+margin/right = 381.0
+margin/bottom = 200.0
+disabled = true
+toggle_mode = false
+enabled_focus_mode = 2
+shortcut = null
+textures/normal = ExtResource( 15 )
+params/resize_mode = 1
+params/stretch_mode = 6
+script/script = SubResource( 12 )
+
+[node name="anim" type="AnimationPlayer" parent="avail_screen/end_menu"]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/end_level = SubResource( 13 )
+playback/active = true
+playback/speed = 0.7
+blend_times = [  ]
+autoplay = ""
+script/script = SubResource( 14 )
+
+[node name="level_title" type="Label" parent="avail_screen"]
+
+anchor/left = 2
+anchor/right = 2
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.2
+margin/top = 15.0
+margin/right = 0.8
+margin/bottom = 69.0
+custom_fonts/font = ExtResource( 16 )
+text = "level pack - 1"
+align = 1
+autowrap = true
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+script/script = SubResource( 15 )
+
+[node name="popup_rate_contact" parent="avail_screen" instance=ExtResource( 17 )]
+
+visibility/visible = false
+
+[node name="popup_hi_score" parent="avail_screen" instance=ExtResource( 18 )]
+
+

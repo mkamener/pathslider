@@ -1,0 +1,135 @@
+[gd_scene load_steps=8 format=1]
+
+[ext_resource path="res://scripts/g_wall_angle.gd" type="Script" id=1]
+[ext_resource path="res://sprites/white_block.png" type="Texture" id=2]
+
+[sub_resource type="RectangleShape2D" id=1]
+
+custom_solver_bias = 0.0
+extents = Vector2( 32, 32 )
+
+[sub_resource type="Animation" id=2]
+
+length = 0.2
+loop = false
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("spr:material/material:shader_param/c")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 0.2 ),
+"transitions": FloatArray( 1, 1 ),
+"update": 0,
+"values": [ Color( 0.321569, 0.709804, 1, 1 ), Color( 0, 0.423529, 0.741176, 1 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("spr:material/material:shader_param/radius")
+tracks/1/interp = 1
+tracks/1/imported = false
+tracks/1/keys = {
+"times": FloatArray( 0, 0.2 ),
+"transitions": FloatArray( 1, 0.25 ),
+"update": 0,
+"values": [ 0.0, 0.5 ]
+}
+
+[sub_resource type="Animation" id=3]
+
+length = 0.2
+loop = false
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("spr:material/material:shader_param/c")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 0.2 ),
+"transitions": FloatArray( 1, 1 ),
+"update": 0,
+"values": [ Color( 0, 0.423529, 0.741176, 1 ), Color( 0.321569, 0.709804, 1, 1 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("spr:material/material:shader_param/radius")
+tracks/1/interp = 1
+tracks/1/imported = false
+tracks/1/keys = {
+"times": FloatArray( 0, 0.2 ),
+"transitions": FloatArray( 1, 0.25 ),
+"update": 0,
+"values": [ 0.5, -0.01 ]
+}
+
+[sub_resource type="CanvasItemShader" id=4]
+
+_code = {
+"fragment": "uniform float wall_thickness;
+uniform float radius;
+uniform color c;
+
+// Check if location is within border and circle
+float is_background = step(wall_thickness, UV.x) * step(wall_thickness, UV.y) * step(UV.x + UV.y, 1 - wall_thickness*1.4142) * step(distance(vec2(0.29289, 0.29289), UV), radius);
+is_background = is_background + step(1, UV.x + UV.y);
+
+color c_out = c;
+c_out.a = 1.0 - is_background;
+COLOR = c_out;",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[sub_resource type="CanvasItemMaterial" id=5]
+
+shader/shader = SubResource( 4 )
+shader/shading_mode = 0
+shader_param/wall_thickness = 0.13
+shader_param/radius = 0.5
+shader_param/c = Color( 0, 0.423529, 0.741176, 1 )
+
+[node name="g_wall_angle" type="StaticBody2D"]
+
+input/pickable = false
+shapes/0/shape = SubResource( 1 )
+shapes/0/transform = Matrix32( 1, 0, 0, 1, 0, 0 )
+shapes/0/trigger = true
+collision/layers = 1
+collision/mask = 1
+constant_linear_velocity = Vector2( 0, 0 )
+constant_angular_velocity = 0.0
+friction = 1.0
+bounce = 0.0
+script/script = ExtResource( 1 )
+__meta__ = {
+"_edit_group_": true
+}
+active_colour = Color( 0.321569, 0.709804, 1, 1 )
+inactive_colour = Color( 0, 0.423529, 0.741176, 1 )
+
+[node name="area" type="CollisionShape2D" parent="."]
+
+visibility/visible = false
+shape = SubResource( 1 )
+trigger = true
+_update_shape_index = 0
+
+[node name="anim" type="AnimationPlayer" parent="."]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/off = SubResource( 2 )
+anims/on = SubResource( 3 )
+playback/active = true
+playback/speed = 1.0
+blend_times = [  ]
+autoplay = ""
+
+[node name="spr" type="Sprite" parent="."]
+
+material/material = SubResource( 5 )
+texture = ExtResource( 2 )
+
+

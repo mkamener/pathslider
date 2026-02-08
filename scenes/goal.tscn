@@ -1,0 +1,301 @@
+[gd_scene load_steps=13 format=1]
+
+[ext_resource path="res://scripts/goal.gd" type="Script" id=1]
+[ext_resource path="res://sprites/white_block.png" type="Texture" id=2]
+[ext_resource path="res://scripts/burst.gd" type="Script" id=3]
+
+[sub_resource type="RectangleShape2D" id=1]
+
+custom_solver_bias = 0.0
+extents = Vector2( 8, 8 )
+
+[sub_resource type="CanvasItemShader" id=2]
+
+_code = {
+"fragment": "uniform color c;
+uniform float a;
+uniform float r1;
+uniform float r2;
+uniform float thickness;
+
+float is_outside_square = 1 - step(abs(UV.x - 0.5), 0.16) * step(abs(UV.y - 0.5), 0.16);
+
+float l = distance(UV, vec2(0.5, 0.5));
+float frac = smoothstep(r2, r1-thickness, l) - step(r1, l);
+color c_out = c;
+c_out.a = frac*is_outside_square*a;
+
+COLOR = c_out;
+
+",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[sub_resource type="CanvasItemMaterial" id=3]
+
+shader/shader = SubResource( 2 )
+shader/shading_mode = 0
+shader_param/c = Color( 1, 0.835294, 0, 1 )
+shader_param/a = 1.0
+shader_param/r1 = 0.15
+shader_param/r2 = 0.0
+shader_param/thickness = 0.1
+
+[sub_resource type="GDScript" id=4]
+
+script/source = "extends Sprite
+
+var level_beaten = false
+
+func _ready():
+	get_parent().get_parent().connect(\"goal_reached\", self, \"_on_goal_reached\")
+	hide()
+	pass
+
+func _on_goal_reached(val):
+	level_beaten = true
+
+func play_anim():
+	if level_beaten:
+		return
+	get_node(\"anim\").play(\"all_keys_collected\")"
+
+[sub_resource type="Animation" id=5]
+
+resource/name = "all_keys_collected"
+length = 1.0
+loop = false
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:material/material:shader_param/c")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 1 ),
+"transitions": FloatArray( 1, 4 ),
+"update": 0,
+"values": [ Color( 1, 0.835294, 0, 1 ), Color( 0.972656, 0.902679, 0.691498, 1 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:material/material:shader_param/a")
+tracks/1/interp = 1
+tracks/1/imported = false
+tracks/1/keys = {
+"times": FloatArray( 0, 0.8, 1 ),
+"transitions": FloatArray( 1, 1, 4 ),
+"update": 0,
+"values": [ 1.0, 1.0, 0.0 ]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath(".:material/material:shader_param/r1")
+tracks/2/interp = 1
+tracks/2/imported = false
+tracks/2/keys = {
+"times": FloatArray( 0, 0.9 ),
+"transitions": FloatArray( 1, 4 ),
+"update": 0,
+"values": [ 0.15, 0.5 ]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath(".:material/material:shader_param/r2")
+tracks/3/interp = 1
+tracks/3/imported = false
+tracks/3/keys = {
+"times": FloatArray( 0.3, 0.9 ),
+"transitions": FloatArray( 1, 4 ),
+"update": 0,
+"values": [ 0.0, 0.49 ]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath(".:material/material:shader_param/thickness")
+tracks/4/interp = 1
+tracks/4/imported = false
+tracks/4/keys = {
+"times": FloatArray( 0, 0.9 ),
+"transitions": FloatArray( 1, 4 ),
+"update": 0,
+"values": [ 0.1, 0.01 ]
+}
+tracks/5/type = "method"
+tracks/5/path = NodePath(".")
+tracks/5/interp = 1
+tracks/5/imported = false
+tracks/5/keys = {
+"times": FloatArray( 0, 1 ),
+"transitions": FloatArray( 1, 1 ),
+"values": [ {
+"args": [  ],
+"method": "show"
+}, {
+"args": [  ],
+"method": "hide"
+} ]
+}
+
+[sub_resource type="CanvasItemShader" id=6]
+
+_code = {
+"fragment": "uniform float wall_thickness;
+uniform float radius;
+uniform color c;
+uniform color shine;
+uniform color bright_shine;
+uniform float shine_pos;
+
+// Check if location is within border and circle
+float is_in_border = step(wall_thickness, UV.x) * step(wall_thickness, UV.y) * step(UV.x, 1.0 - wall_thickness) * step(UV.y, 1.0 - wall_thickness);
+
+// Calculate shine area
+float shine_fade = 0.4;
+float in_shine = smoothstep(shine_pos - shine_fade, shine_pos,UV.x + UV.y) - smoothstep(shine_pos, shine_pos + shine_fade, UV.x + UV.y);
+
+// Calculate in shine border
+float border_thickness = 0.03;
+float in_shine_border = clamp( step(UV.y, border_thickness) + step(1.0 - border_thickness, UV.x), 0.0, 1.0) * step(shine_pos - shine_fade/1.5, UV.x + UV.y) * step(UV.x + UV.y, shine_pos + shine_fade/2.5);
+
+color c_out = mix(c, shine, in_shine);
+c_out = mix(c_out, bright_shine, in_shine_border);
+c_out.a = 1.0 - is_in_border;
+
+COLOR = c_out;",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[sub_resource type="CanvasItemMaterial" id=7]
+
+shader/shader = SubResource( 6 )
+shader/shading_mode = 0
+shader_param/wall_thickness = 0.6
+shader_param/radius = 0.0
+shader_param/c = Color( 1, 0.835294, 0, 1 )
+shader_param/shine = Color( 1, 0.924081, 0.539063, 1 )
+shader_param/bright_shine = Color( 1, 0.95818, 0.746094, 1 )
+shader_param/shine_pos = 2.3
+
+[sub_resource type="GDScript" id=8]
+
+script/source = "extends Sprite
+
+func _ready():
+	get_material().set_shader_param(\"shine_pos\", -0.5)
+	get_parent().get_parent().connect(\"goal_reached\", self, \"_on_goal_reached\")
+	pass
+
+func _on_goal_reached(val):
+	hide()
+"
+
+[sub_resource type="Animation" id=9]
+
+resource/name = "shine"
+length = 6.0
+loop = true
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:material/material:shader_param/shine_pos")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0.7, 1.6 ),
+"transitions": FloatArray( 2.54912, 0 ),
+"update": 0,
+"values": [ -0.2, 2.3 ]
+}
+
+[node name="goal" type="StaticBody2D"]
+
+z/z = 1
+input/pickable = false
+shapes/0/shape = SubResource( 1 )
+shapes/0/transform = Matrix32( 4, 0, 0, 4, 0, 0 )
+shapes/0/trigger = true
+collision/layers = 1
+collision/mask = 1
+constant_linear_velocity = Vector2( 0, 0 )
+constant_angular_velocity = 0.0
+friction = 1.0
+bounce = 0.0
+script/script = ExtResource( 1 )
+__meta__ = {
+"_edit_group_": true
+}
+active_colour = Color( 1, 0.835294, 0, 1 )
+inactive_colour = Color( 0.648438, 0.487048, 0, 1 )
+tween_duration = 0.1
+
+[node name="area" type="CollisionShape2D" parent="."]
+
+visibility/visible = false
+transform/scale = Vector2( 4, 4 )
+shape = SubResource( 1 )
+trigger = true
+_update_shape_index = 0
+
+[node name="tween" type="Tween" parent="."]
+
+playback/process_mode = 0
+playback/active = false
+playback/repeat = false
+playback/speed = 1.0
+
+[node name="bb_copy_burst" type="BackBufferCopy" parent="."]
+
+copy_mode = 0
+rect = Rect2( -100, -100, 200, 200 )
+
+[node name="goal_active_burst" type="Sprite" parent="bb_copy_burst"]
+
+material/material = SubResource( 3 )
+transform/scale = Vector2( 3, 3 )
+texture = ExtResource( 2 )
+script/script = SubResource( 4 )
+
+[node name="anim" type="AnimationPlayer" parent="bb_copy_burst/goal_active_burst"]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/all_keys_collected = SubResource( 5 )
+playback/active = true
+playback/speed = 1.3
+blend_times = [  ]
+autoplay = ""
+
+[node name="burst" type="Node2D" parent="."]
+
+script/script = ExtResource( 3 )
+COLOUR_0 = Color( 1, 0.835294, 0, 1 )
+COLOUR_1 = Color( 0.321569, 0.709804, 1, 1 )
+COLOUR_2 = Color( 0.956863, 0.929412, 0.843137, 1 )
+
+[node name="bb_copy" type="BackBufferCopy" parent="."]
+
+copy_mode = 0
+rect = Rect2( -100, -100, 200, 200 )
+
+[node name="spr" type="Sprite" parent="bb_copy"]
+
+material/material = SubResource( 7 )
+texture = ExtResource( 2 )
+script/script = SubResource( 8 )
+
+[node name="anim" type="AnimationPlayer" parent="bb_copy/spr"]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/shine = SubResource( 9 )
+playback/active = true
+playback/speed = 1.0
+blend_times = [  ]
+autoplay = ""
+
+

@@ -1,0 +1,32 @@
+[gd_resource type="CanvasItemShader" format=1]
+
+[resource]
+
+_code = {
+"fragment": "uniform float wall_thickness;
+uniform float radius;
+
+// Background colour
+color bg = vec4(texscreen(SCREEN_UV), 1);
+
+// Sprite colour
+vec4 sprite = tex(TEXTURE, UV);
+
+// Check if location is within border
+if(UV.x > wall_thickness && UV.y > wall_thickness && (UV.x + UV.y) < (1 - wall_thickness*1.4142))
+{
+	// Check if location is within circle
+	float dist = distance(vec2(0.29289, 0.29289), UV);
+	if(dist < radius)
+	{
+		COLOR = bg;
+	}
+	
+}",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+

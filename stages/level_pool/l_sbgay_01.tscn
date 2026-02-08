@@ -1,0 +1,171 @@
+[gd_scene load_steps=16 format=1]
+
+[ext_resource path="res://scripts/level.gd" type="Script" id=1]
+[ext_resource path="res://scenes/camera.tscn" type="PackedScene" id=2]
+[ext_resource path="res://scenes/player.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scripts/goal_controller.gd" type="Script" id=4]
+[ext_resource path="res://scenes/goal.tscn" type="PackedScene" id=5]
+[ext_resource path="res://scenes/boundaries.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scenes/wall.tscn" type="PackedScene" id=7]
+[ext_resource path="res://scenes/wall_angle.tscn" type="PackedScene" id=8]
+[ext_resource path="res://scripts/walls_switch.gd" type="Script" id=9]
+[ext_resource path="res://scripts/wall_group.gd" type="Script" id=10]
+[ext_resource path="res://scenes/g1_wall.tscn" type="PackedScene" id=11]
+[ext_resource path="res://scenes/g2_wall.tscn" type="PackedScene" id=12]
+[ext_resource path="res://scenes/g2_wall_angle.tscn" type="PackedScene" id=13]
+[ext_resource path="res://scenes/hud.tscn" type="PackedScene" id=14]
+[ext_resource path="res://scenes/background.tscn" type="PackedScene" id=15]
+
+[node name="level" type="Node"]
+
+script/script = ExtResource( 1 )
+gold = 11
+silver = 15
+
+[node name="camera" parent="." instance=ExtResource( 2 )]
+
+[node name="player" parent="." instance=ExtResource( 3 )]
+
+transform/pos = Vector2( 192, 512 )
+
+[node name="goal_controller" type="Node2D" parent="."]
+
+script/script = ExtResource( 4 )
+
+[node name="goal" parent="goal_controller" instance=ExtResource( 5 )]
+
+transform/pos = Vector2( 256, 704 )
+
+[node name="boundaries" parent="." instance=ExtResource( 6 )]
+
+visibility/visible = false
+
+[node name="walls" type="Node2D" parent="."]
+
+[node name="wall5" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 320, 384 )
+
+[node name="wall11" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 64, 512 )
+
+[node name="wall7" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 448, 448 )
+
+[node name="wall8" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 384, 896 )
+
+[node name="wall10" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 128, 896 )
+
+[node name="wall6" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 640, 576 )
+
+[node name="wall12" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 576, 1088 )
+
+[node name="wall9" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 576, 320 )
+
+[node name="wall_angle" parent="walls" instance=ExtResource( 8 )]
+
+transform/pos = Vector2( 448, 640 )
+transform/rot = 180.0
+
+[node name="wall_angle2" parent="walls" instance=ExtResource( 8 )]
+
+transform/pos = Vector2( 192, 448 )
+transform/rot = 90.0002
+
+[node name="wall_angle3" parent="walls" instance=ExtResource( 8 )]
+
+transform/pos = Vector2( 192, 320 )
+transform/rot = 0.0
+
+[node name="wall_angle1" parent="walls" instance=ExtResource( 8 )]
+
+transform/pos = Vector2( 320, 1088 )
+transform/rot = 90.0002
+
+[node name="walls_switch" type="Node2D" parent="."]
+
+script/script = ExtResource( 9 )
+
+[node name="group1" type="Node2D" parent="walls_switch"]
+
+script/script = ExtResource( 10 )
+start_active = true
+
+[node name="g1_wall1" parent="walls_switch/group1" instance=ExtResource( 11 )]
+
+transform/pos = Vector2( 256, 832 )
+
+[node name="g1_wall4" parent="walls_switch/group1" instance=ExtResource( 11 )]
+
+transform/pos = Vector2( 512, 896 )
+
+[node name="g1_wall5" parent="walls_switch/group1" instance=ExtResource( 11 )]
+
+transform/pos = Vector2( 128, 960 )
+
+[node name="g1_wall2" parent="walls_switch/group1" instance=ExtResource( 11 )]
+
+transform/pos = Vector2( 64, 576 )
+
+[node name="g1_wall3" parent="walls_switch/group1" instance=ExtResource( 11 )]
+
+transform/pos = Vector2( 640, 512 )
+
+[node name="group2" type="Node2D" parent="walls_switch"]
+
+script/script = ExtResource( 10 )
+start_active = false
+
+[node name="g2_wall5" parent="walls_switch/group2" instance=ExtResource( 12 )]
+
+transform/pos = Vector2( 640, 832 )
+
+[node name="g2_wall7" parent="walls_switch/group2" instance=ExtResource( 12 )]
+
+transform/pos = Vector2( 384, 704 )
+
+[node name="g2_wall9" parent="walls_switch/group2" instance=ExtResource( 12 )]
+
+transform/pos = Vector2( 256, 1024 )
+
+[node name="g2_wall6" parent="walls_switch/group2" instance=ExtResource( 12 )]
+
+transform/pos = Vector2( 704, 960 )
+
+[node name="g_wall_angle" parent="walls_switch/group2" instance=ExtResource( 13 )]
+
+transform/pos = Vector2( 320, 576 )
+transform/rot = 90.0002
+
+[node name="g_wall_angle2" parent="walls_switch/group2" instance=ExtResource( 13 )]
+
+transform/pos = Vector2( 448, 1024 )
+transform/rot = 180.0
+
+[node name="g_wall_angle1" parent="walls_switch/group2" instance=ExtResource( 13 )]
+
+transform/pos = Vector2( 704, 384 )
+transform/rot = 270.001
+
+[node name="g_wall_angle3" parent="walls_switch/group2" instance=ExtResource( 13 )]
+
+transform/pos = Vector2( 640, 704 )
+transform/rot = 270.001
+
+[node name="hud" parent="." instance=ExtResource( 14 )]
+
+[node name="background" parent="." instance=ExtResource( 15 )]
+
+

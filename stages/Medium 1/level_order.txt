@@ -1,0 +1,57 @@
+l_sa_09.tscn
+l_sa_10.tscn
+l_sak_02.tscn
+l_sak_08.tscn
+
+l_sb_07.tscn
+l_sb_08.tscn
+l_sb_09.tscn
+l_sbk_04.tscn
+
+# Theme: Moving through switch blocks
+l_sbg_04.tscn
+l_sbg_10.tscn
+l_sbg_18.tscn
+l_sbgk_03.tscn
+
+l_sa_12.tscn
+l_sa_11.tscn
+l_sak_06.tscn
+l_sak_07.tscn
+
+# Theme: Using angle blocks to change phase
+# Theme: Moving back onto switch block after going through
+l_sga_03.tscn
+l_sga_13.tscn
+l_sga_09.tscn
+l_sgak_03.tscn
+
+# Theme: Bouncing of angle switch blocks at right timing
+l_sx_10.tscn
+l_sx_02.tscn
+l_sx_07.tscn
+l_sxk_01.tscn
+
+# Theme: One-two switch to get block in phase
+l_sbg_07.tscn
+l_sbg_06.tscn
+l_sbg_14.tscn
+l_sbgk_04.tscn
+
+l_sa_14.tscn
+l_sa_13.tscn
+l_sak_11.tscn
+l_sak_09.tscn
+
+# Theme: One-two switch to get block in phase
+# Theme: Moving back onto switch block after going through
+l_sba_06.tscn
+l_sba_10.tscn
+l_sba_13.tscn
+l_sbak_03.tscn
+
+# Theme: Multiple uses of the same angle switch block in a row
+l_sy_03.tscn
+l_sy_04.tscn
+l_sy_07.tscn
+l_syk_02.tscn

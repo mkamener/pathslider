@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=1]
+
+[ext_resource path="res://scripts/comet.gd" type="Script" id=1]
+
+[node name="comet" type="Node2D"]
+
+visibility/behind_parent = true
+script/script = ExtResource( 1 )
+n_points = 8
+color = Color( 0.992157, 0.772549, 0.109804, 0.470588 )
+width = 16
+
+

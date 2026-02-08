@@ -1,0 +1,412 @@
+[gd_scene load_steps=12 format=1]
+
+[ext_resource path="res://scripts/popup_rate_contact.gd" type="Script" id=1]
+[ext_resource path="res://sprites/rect_white.png" type="Texture" id=2]
+[ext_resource path="res://sprites/button_popup_black.png" type="Texture" id=3]
+[ext_resource path="res://fonts/popup_title.fnt" type="BitmapFont" id=4]
+[ext_resource path="res://fonts/popup_body.fnt" type="BitmapFont" id=5]
+[ext_resource path="res://sprites/button.png" type="Texture" id=6]
+[ext_resource path="res://fonts/lp_name.fnt" type="BitmapFont" id=7]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Patch9Frame
+
+var enabled = false
+
+func _ready():
+	pass
+
+func set_enabled(val):
+	enabled = val
+
+func _input_event(ev):
+	if !enabled:
+		return
+	
+	if ev.type == InputEvent.MOUSE_BUTTON:
+		# Check if press landed on button
+		if ev.is_pressed():
+			_on_button_pressed()
+
+func _on_button_pressed():
+	utils.open_rate_app_link()
+"
+
+[sub_resource type="GDScript" id=2]
+
+script/source = "extends Patch9Frame
+
+var enabled = false
+
+func _ready():
+	pass
+
+func set_enabled(val):
+	enabled = val
+
+func _input_event(ev):
+	if !enabled:
+		return
+	
+	if ev.type == InputEvent.MOUSE_BUTTON:
+		# Check if press landed on button
+		if ev.is_pressed():
+			_on_button_pressed()
+
+func _on_button_pressed():
+	utils.open_mail_uri(\"Feedback for\")
+	pass"
+
+[sub_resource type="GDScript" id=3]
+
+script/source = "extends Patch9Frame
+
+var enabled = false
+
+func _ready():
+	pass
+
+func set_enabled(val):
+	enabled = val
+
+func _input_event(ev):
+	if !enabled:
+		return
+	
+	if ev.type == InputEvent.MOUSE_BUTTON:
+		# Check if press landed on button
+		if ev.is_pressed():
+			_on_button_pressed()
+
+func _on_button_pressed():
+	get_parent().get_parent().close_popup()"
+
+[sub_resource type="Animation" id=4]
+
+length = 0.8
+loop = false
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("background:modulate")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 0.8 ),
+"transitions": FloatArray( 0.482968, 1 ),
+"update": 0,
+"values": [ Color( 0, 0, 0, 0 ), Color( 0, 0, 0, 0.464471 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("border:rect/pos")
+tracks/1/interp = 1
+tracks/1/imported = false
+tracks/1/keys = {
+"times": FloatArray( 0, 0.8 ),
+"transitions": FloatArray( 0.25, 1 ),
+"update": 0,
+"values": [ Vector2( 114, 400 ), Vector2( 114, 267 ) ]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("border:visibility/opacity")
+tracks/2/interp = 1
+tracks/2/imported = false
+tracks/2/keys = {
+"times": FloatArray( 0, 0.8 ),
+"transitions": FloatArray( 1, 1 ),
+"update": 0,
+"values": [ 0.0, 1.0 ]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath(".:visibility/visible")
+tracks/3/interp = 1
+tracks/3/imported = false
+tracks/3/keys = {
+"times": FloatArray( 0 ),
+"transitions": FloatArray( 0 ),
+"update": 1,
+"values": [ true ]
+}
+
+[node name="popup_rate_contact" type="Control"]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+script/script = ExtResource( 1 )
+
+[node name="background" type="TextureFrame" parent="."]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+texture = ExtResource( 2 )
+modulate = Color( 0, 0, 0, 0.464471 )
+expand = true
+stretch_mode = 0
+
+[node name="border" type="Patch9Frame" parent="."]
+
+anchor/top = 3
+anchor/right = 1
+anchor/bottom = 3
+rect/min_size = Vector2( 0, 750 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 114.0
+margin/top = 400.0
+margin/right = 114.0
+margin/bottom = -350.0
+texture = ExtResource( 3 )
+patch_margin/left = 6
+patch_margin/top = 6
+patch_margin/right = 6
+patch_margin/bottom = 6
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="title" type="Label" parent="border"]
+
+anchor/right = 1
+rect/min_size = Vector2( 0, 95 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 47.0
+margin/right = 0.0
+margin/bottom = 142.0
+custom_fonts/font = ExtResource( 4 )
+text = "I hope you are enjoying PathSlider!"
+align = 1
+autowrap = true
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="vbox_rate" type="VBoxContainer" parent="border"]
+
+anchor/right = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 40.0
+margin/top = 190.0
+margin/right = 40.0
+margin/bottom = 364.0
+alignment = 0
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="lbl_rate" type="Label" parent="border/vbox_rate"]
+
+rect/min_size = Vector2( 0, 95 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 442.0
+margin/bottom = 95.0
+custom_fonts/font = ExtResource( 5 )
+text = "I would appreciate it if you could rate the app"
+align = 1
+autowrap = true
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="btn_rate" type="Patch9Frame" parent="border/vbox_rate"]
+
+rect/min_size = Vector2( 0, 75 )
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 99.0
+margin/right = 442.0
+margin/bottom = 174.0
+texture = ExtResource( 6 )
+patch_margin/left = 6
+patch_margin/top = 6
+patch_margin/right = 6
+patch_margin/bottom = 6
+script/script = SubResource( 1 )
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="border/vbox_rate/btn_rate"]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_fonts/font = ExtResource( 7 )
+text = "Link not in beta"
+align = 1
+valign = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="vbox_suggestions" type="VBoxContainer" parent="border"]
+
+anchor/right = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 40.0
+margin/top = 412.0
+margin/right = 40.0
+margin/bottom = 586.0
+alignment = 0
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="lbl_suggestions" type="Label" parent="border/vbox_suggestions"]
+
+rect/min_size = Vector2( 0, 95 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 442.0
+margin/bottom = 95.0
+custom_fonts/font = ExtResource( 5 )
+text = "If you have feedback contact me below"
+align = 1
+autowrap = true
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="btn_suggestions" type="Patch9Frame" parent="border/vbox_suggestions"]
+
+rect/min_size = Vector2( 0, 75 )
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 99.0
+margin/right = 442.0
+margin/bottom = 174.0
+texture = ExtResource( 6 )
+patch_margin/left = 6
+patch_margin/top = 6
+patch_margin/right = 6
+patch_margin/bottom = 6
+script/script = SubResource( 2 )
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="border/vbox_suggestions/btn_suggestions"]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_fonts/font = ExtResource( 7 )
+text = "Contact"
+align = 1
+valign = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="btn_close" type="Patch9Frame" parent="border"]
+
+anchor/top = 1
+anchor/right = 1
+anchor/bottom = 1
+rect/min_size = Vector2( 0, 75 )
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 40.0
+margin/top = 115.0
+margin/right = 40.0
+margin/bottom = 40.0
+texture = ExtResource( 6 )
+patch_margin/left = 6
+patch_margin/top = 6
+patch_margin/right = 6
+patch_margin/bottom = 6
+script/script = SubResource( 3 )
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="border/btn_close"]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_fonts/font = ExtResource( 7 )
+text = "Close"
+align = 1
+valign = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="anim" type="AnimationPlayer" parent="."]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/fade_in = SubResource( 4 )
+playback/active = true
+playback/speed = 1.0
+blend_times = [  ]
+autoplay = ""
+
+

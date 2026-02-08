@@ -1,0 +1,211 @@
+[gd_scene load_steps=14 format=1]
+
+[ext_resource path="res://scripts/level.gd" type="Script" id=1]
+[ext_resource path="res://scenes/camera.tscn" type="PackedScene" id=2]
+[ext_resource path="res://scenes/player.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scripts/goal_controller.gd" type="Script" id=4]
+[ext_resource path="res://scenes/goal.tscn" type="PackedScene" id=5]
+[ext_resource path="res://scenes/boundaries.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scenes/wall.tscn" type="PackedScene" id=7]
+[ext_resource path="res://scripts/walls_switch.gd" type="Script" id=8]
+[ext_resource path="res://scripts/wall_group.gd" type="Script" id=9]
+[ext_resource path="res://scenes/hud.tscn" type="PackedScene" id=10]
+[ext_resource path="res://scenes/background.tscn" type="PackedScene" id=11]
+[ext_resource path="res://fonts/tutorial_2.fnt" type="BitmapFont" id=12]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Node2D
+
+const LEVEL_PACK_MENU = \"res://stages/level_pack_menu.tscn\"
+
+func _ready():
+	if !save_manager.get_setting(\"tutorial_complete\"):
+		var hud = utils.get_main_node().get_node(\"hud\")
+		var bottom_cntr = hud.get_node(\"avail_screen\").get_node(\"bottom_cntr\")
+		bottom_cntr.get_node(\"menu\").disable_button()
+		bottom_cntr.get_node(\"next_level\").disable_button()
+		
+		var next_level = hud.get_node(\"avail_screen\").get_node(\"end_menu\").find_node(\"next_level\")
+		next_level.disconnect(\"pressed\", next_level, \"next_level\")
+		next_level.connect(\"pressed\", stage_manager, \"change_stage\", [LEVEL_PACK_MENU])
+	
+	utils.get_main_node().find_node(\"goal\").connect(\"goal_reached\", self, \"_on_tutorial_complete\")
+	pass
+
+func _on_tutorial_complete(val):
+	save_manager.set_setting(\"tutorial_complete\", true)"
+
+[node name="level" type="Node"]
+
+script/script = ExtResource( 1 )
+gold = 4
+silver = 4
+
+[node name="camera" parent="." instance=ExtResource( 2 )]
+
+[node name="player" parent="." instance=ExtResource( 3 )]
+
+transform/pos = Vector2( 256, 512 )
+
+[node name="goal_controller" type="Node2D" parent="."]
+
+script/script = ExtResource( 4 )
+
+[node name="goal" parent="goal_controller" instance=ExtResource( 5 )]
+
+transform/pos = Vector2( 128, 448 )
+
+[node name="boundaries" parent="." instance=ExtResource( 6 )]
+
+visibility/visible = false
+
+[node name="walls" type="Node2D" parent="."]
+
+editor/display_folded = true
+
+[node name="wall1" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 448, 512 )
+
+[node name="wall2" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 384, 640 )
+
+[node name="wall5" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 320, 384 )
+
+[node name="wall3" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 64, 576 )
+
+[node name="wall4" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 256, 704 )
+
+[node name="walls_switch" type="Node2D" parent="."]
+
+editor/display_folded = true
+script/script = ExtResource( 8 )
+
+[node name="group1" type="Node2D" parent="walls_switch"]
+
+script/script = ExtResource( 9 )
+start_active = true
+
+[node name="group2" type="Node2D" parent="walls_switch"]
+
+script/script = ExtResource( 9 )
+start_active = false
+
+[node name="hud" parent="." instance=ExtResource( 10 )]
+
+[node name="background" parent="." instance=ExtResource( 11 )]
+
+[node name="tutorial" type="Node2D" parent="."]
+
+script/script = SubResource( 1 )
+
+[node name="vbox" type="VBoxContainer" parent="tutorial"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 32.0
+margin/top = 280.0
+margin/right = 320.0
+margin/bottom = 384.0
+alignment = 2
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="tutorial/vbox"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 288.0
+margin/bottom = 50.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 1, 1, 0.666667 )
+text = "Reach the"
+valign = 2
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="Label 2" type="Label" parent="tutorial/vbox"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 54.0
+margin/right = 288.0
+margin/bottom = 104.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 0.835294, 0, 1 )
+text = "goal"
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="vbox_bot" type="VBoxContainer" parent="tutorial"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 136.0
+margin/top = 720.0
+margin/right = 488.0
+margin/bottom = 848.0
+alignment = 0
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="tutorial/vbox_bot"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 352.0
+margin/bottom = 50.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 1, 1, 0.666667 )
+text = "aim for"
+align = 2
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="Label1" type="Label" parent="tutorial/vbox_bot"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 54.0
+margin/right = 352.0
+margin/bottom = 104.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 1, 1, 0.666667 )
+text = "least moves"
+align = 2
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+

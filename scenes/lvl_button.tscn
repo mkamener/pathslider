@@ -1,0 +1,218 @@
+[gd_scene load_steps=11 format=1]
+
+[ext_resource path="res://scripts/lvl_button.gd" type="Script" id=1]
+[ext_resource path="res://sprites/button.png" type="Texture" id=2]
+[ext_resource path="res://sprites/trail.png" type="Texture" id=3]
+[ext_resource path="res://sprites/white_block.png" type="Texture" id=4]
+[ext_resource path="res://materials/perfect_button.tres" type="CanvasItemMaterial" id=5]
+[ext_resource path="res://scripts/perfect_button.gd" type="Script" id=6]
+[ext_resource path="res://sprites/medal0001.png" type="Texture" id=7]
+[ext_resource path="res://sprites/medal0000.png" type="Texture" id=8]
+[ext_resource path="res://fonts/level_button_num.fnt" type="BitmapFont" id=9]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Container
+
+var medal_dict = {game.LVL.PERFECT: \"medal_gold\", game.LVL.GREAT: \"medal_silver\"}
+
+func _ready():
+	pass
+
+func show_medal(completion_status):
+	set_hidden(false)
+	
+	var medal = \"\"
+	if medal_dict.has(completion_status):
+		medal = medal_dict[completion_status]
+		
+	for child in get_children():
+		if child.get_name() == medal:
+			child.set_hidden(false)
+		else:
+			child.set_hidden(true)
+	pass
+
+func hide_medals():
+	for child in get_children():
+		child.set_hidden(true)
+	pass"
+
+[node name="lvl_button" type="Container"]
+
+rect/min_size = Vector2( 100, 100 )
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 80.0
+margin/bottom = 80.0
+script/script = ExtResource( 1 )
+
+[node name="ready" type="Patch9Frame" parent="."]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 1.0
+margin/top = 1.0
+margin/right = 1.0
+margin/bottom = 1.0
+texture = ExtResource( 2 )
+modulate = Color( 1, 1, 1, 0.784314 )
+draw_center = false
+patch_margin/left = 6
+patch_margin/top = 6
+patch_margin/right = 6
+patch_margin/bottom = 6
+
+[node name="locked" type="TextureFrame" parent="."]
+
+visibility/visible = false
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+texture = ExtResource( 3 )
+modulate = Color( 0.796875, 0.787859, 0.759521, 1 )
+expand = true
+stretch_mode = 0
+
+[node name="complete" type="TextureFrame" parent="."]
+
+visibility/visible = false
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+texture = ExtResource( 4 )
+modulate = Color( 0.956863, 0.929412, 0.843137, 1 )
+expand = true
+stretch_mode = 0
+
+[node name="great" type="TextureFrame" parent="."]
+
+visibility/visible = false
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+texture = ExtResource( 4 )
+modulate = Color( 0, 0.423529, 0.741176, 1 )
+expand = true
+stretch_mode = 0
+
+[node name="perfect" type="TextureFrame" parent="."]
+
+material/material = ExtResource( 5 )
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+texture = ExtResource( 4 )
+modulate = Color( 1, 0.835294, 0, 1 )
+expand = true
+stretch_mode = 0
+script/script = ExtResource( 6 )
+
+[node name="medal_cntr" type="Container" parent="."]
+
+editor/display_folded = true
+visibility/visible = false
+anchor/left = 2
+anchor/top = 2
+anchor/right = 2
+anchor/bottom = 2
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.55
+margin/top = 0.6
+margin/right = 1.05
+margin/bottom = 1.1
+script/script = SubResource( 1 )
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="medal_gold" type="TextureFrame" parent="medal_cntr"]
+
+visibility/visible = false
+rect/scale = Vector2( 0.375, 0.375 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 100.0
+margin/bottom = 100.0
+texture = ExtResource( 7 )
+stretch_mode = 5
+
+[node name="medal_silver" type="TextureFrame" parent="medal_cntr"]
+
+visibility/visible = false
+rect/scale = Vector2( 0.375, 0.375 )
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 3
+size_flags/vertical = 3
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 128.0
+margin/bottom = 128.0
+texture = ExtResource( 8 )
+stretch_mode = 5
+
+[node name="level_number" type="Label" parent="."]
+
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 10.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 10.0
+custom_fonts/font = ExtResource( 9 )
+custom_colors/font_color = Color( 1, 1, 1, 0.784314 )
+text = "54"
+valign = 2
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+

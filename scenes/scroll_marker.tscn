@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=1]
+
+[ext_resource path="res://sprites/key.png" type="Texture" id=1]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends TextureFrame
+
+func _ready():
+	set_active(false)
+	pass
+
+func set_active(is_active):
+	if is_active:
+		set_opacity(0.6)
+	else:
+		set_opacity(0.2)
+"
+
+[node name="scroll_marker" type="TextureFrame"]
+
+visibility/opacity = 0.2
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 367.0
+margin/top = 0.0
+margin/right = 383.0
+margin/bottom = 16.0
+texture = ExtResource( 1 )
+stretch_mode = 0
+script/script = SubResource( 1 )
+
+

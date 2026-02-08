@@ -1,0 +1,220 @@
+[gd_scene load_steps=13 format=1]
+
+[ext_resource path="res://scripts/level_pack_menu.gd" type="Script" id=1]
+[ext_resource path="res://scenes/button_utilities.tscn" type="PackedScene" id=2]
+[ext_resource path="res://fonts/level_pack_menu_title.fnt" type="BitmapFont" id=3]
+[ext_resource path="res://scripts/scroll_level_packs.gd" type="Script" id=4]
+[ext_resource path="res://sprites/rect_white.png" type="Texture" id=5]
+[ext_resource path="res://scripts/scroll_bar.gd" type="Script" id=6]
+[ext_resource path="res://scenes/background.tscn" type="PackedScene" id=7]
+[ext_resource path="res://scenes/shine_controller.tscn" type="PackedScene" id=8]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Label
+
+func _ready():
+	get_parent().connect(\"hud_opacity_changed\", self, \"_on_hud_opacity_changed\")
+	get_parent().connect(\"hud_colour_changed\", self, \"_on_hud_colour_changed\")
+	pass
+
+func _on_hud_opacity_changed(opacity):
+	set_opacity(opacity)
+
+func _on_hud_colour_changed(colour):
+	set(\"custom_colors/font_color\", colour)
+	pass"
+
+[sub_resource type="GDScript" id=2]
+
+script/source = "extends Container
+
+func _ready():
+	var scroll_area = get_node(\"../scroll_level_packs\")
+	set_pos(Vector2(get_pos().x, scroll_area.get_pos().y - 1))
+	set_size(Vector2(get_size().x, scroll_area.get_size().y + 1))
+	pass
+
+func _draw():
+     VisualServer.canvas_item_set_clip(get_canvas_item(),true)"
+
+[sub_resource type="Animation" id=3]
+
+resource/name = "fade"
+length = 0.8
+loop = false
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:visibility/opacity")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0.55, 0.8 ),
+"transitions": FloatArray( 1, 1.93187 ),
+"update": 0,
+"values": [ 1.0, 0.0 ]
+}
+
+[sub_resource type="GDScript" id=4]
+
+script/source = "extends Container
+
+func _ready():
+	var scroll_area = get_node(\"../scroll_level_packs\")
+	set_pos(Vector2(get_pos().x, scroll_area.get_pos().y))
+	set_size(Vector2(get_size().x, scroll_area.get_size().y))
+	pass"
+
+[node name="level_pack_menu" type="Node"]
+
+script/script = ExtResource( 1 )
+icon_colour = Color( 1, 1, 1, 1 )
+
+[node name="button_utilities" parent="." instance=ExtResource( 2 )]
+
+[node name="title" type="Label" parent="."]
+
+anchor/top = 2
+anchor/right = 1
+anchor/bottom = 2
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 0.09
+margin/right = 0.0
+margin/bottom = 0.1
+custom_fonts/font = ExtResource( 3 )
+text = "Level Packs"
+align = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+script/script = SubResource( 1 )
+
+[node name="scroll_level_packs" type="ScrollContainer" parent="."]
+
+anchor/top = 2
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 50.0
+margin/top = 0.2
+margin/right = 800.0
+margin/bottom = 2.0
+scroll/horizontal = false
+scroll/vertical = true
+script/script = ExtResource( 4 )
+
+[node name="vbox_scroll" type="VBoxContainer" parent="scroll_level_packs"]
+
+visibility/behind_parent = true
+focus/ignore_mouse = false
+focus/stop_mouse = false
+size_flags/horizontal = 0
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_constants/separation = 20
+alignment = 0
+
+[node name="scroll_bar_cntr" type="Container" parent="."]
+
+editor/display_folded = true
+anchor/left = 1
+anchor/top = 2
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 10.0
+margin/top = 0.2
+margin/right = 0.0
+margin/bottom = 3.19995
+script/script = SubResource( 2 )
+
+[node name="scroll_bar" type="Sprite" parent="scroll_bar_cntr"]
+
+transform/scale = Vector2( 10, 500 )
+texture = ExtResource( 5 )
+centered = false
+modulate = Color( 0.597656, 0.597656, 0.597656, 1 )
+script/script = ExtResource( 6 )
+
+[node name="anim" type="AnimationPlayer" parent="scroll_bar_cntr/scroll_bar"]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/fade = SubResource( 3 )
+playback/active = true
+playback/speed = 1.0
+blend_times = [  ]
+autoplay = ""
+
+[node name="scroll_border" type="Container" parent="."]
+
+editor/display_folded = true
+visibility/behind_parent = true
+anchor/top = 2
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = -10.0
+margin/top = 0.2
+margin/right = -10.0
+margin/bottom = 4.0
+script/script = SubResource( 4 )
+
+[node name="top" type="TextureFrame" parent="scroll_border"]
+
+anchor/right = 1
+focus/ignore_mouse = true
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = -4.0
+margin/right = 0.0
+margin/bottom = 1.0
+texture = ExtResource( 5 )
+modulate = Color( 0.871094, 0.871094, 0.871094, 1 )
+expand = true
+stretch_mode = 0
+
+[node name="bottom" type="TextureFrame" parent="scroll_border"]
+
+anchor/top = 1
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = false
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 1.0
+margin/right = 0.0
+margin/bottom = -4.0
+texture = ExtResource( 5 )
+modulate = Color( 0.871094, 0.871094, 0.871094, 1 )
+expand = true
+stretch_mode = 0
+
+[node name="background" parent="." instance=ExtResource( 7 )]
+
+background_value = 0.25
+shape_value = 0.3
+
+[node name="shine_controller" parent="." instance=ExtResource( 8 )]
+
+

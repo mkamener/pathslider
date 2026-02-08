@@ -1,0 +1,147 @@
+[gd_scene load_steps=14 format=1]
+
+[ext_resource path="res://scripts/level.gd" type="Script" id=1]
+[ext_resource path="res://scenes/camera.tscn" type="PackedScene" id=2]
+[ext_resource path="res://scenes/player.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scripts/goal_controller.gd" type="Script" id=4]
+[ext_resource path="res://scenes/goal.tscn" type="PackedScene" id=5]
+[ext_resource path="res://scenes/boundaries.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scenes/wall.tscn" type="PackedScene" id=7]
+[ext_resource path="res://scripts/walls_switch.gd" type="Script" id=8]
+[ext_resource path="res://scripts/wall_group.gd" type="Script" id=9]
+[ext_resource path="res://scenes/hud.tscn" type="PackedScene" id=10]
+[ext_resource path="res://scenes/background.tscn" type="PackedScene" id=11]
+[ext_resource path="res://fonts/tutorial_2.fnt" type="BitmapFont" id=12]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Node2D
+
+const LEVEL_PACK_MENU = \"res://stages/level_pack_menu.tscn\"
+
+func _ready():
+	if !save_manager.get_setting(\"tutorial_complete\"):
+		# Disable bottom buttons
+		var hud = utils.get_main_node().get_node(\"hud\")
+		var bottom_cntr = hud.get_node(\"avail_screen\").get_node(\"bottom_cntr\")
+		for child in bottom_cntr.get_children():
+			child.disable_button()
+		
+		# Change end buttons
+		var next_level = hud.get_node(\"avail_screen\").get_node(\"end_menu\").find_node(\"next_level\")
+		next_level.disconnect(\"pressed\", next_level, \"next_level\")
+		next_level.connect(\"pressed\", stage_manager, \"change_stage\", [LEVEL_PACK_MENU])
+	
+	utils.get_main_node().find_node(\"goal\").connect(\"goal_reached\", self, \"_on_tutorial_complete\")
+	pass
+
+func _on_tutorial_complete(val):
+	save_manager.set_setting(\"tutorial_complete\", true)"
+
+[node name="level" type="Node"]
+
+script/script = ExtResource( 1 )
+gold = 2
+silver = 2
+
+[node name="camera" parent="." instance=ExtResource( 2 )]
+
+[node name="player" parent="." instance=ExtResource( 3 )]
+
+transform/pos = Vector2( 64, 576 )
+
+[node name="goal_controller" type="Node2D" parent="."]
+
+editor/display_folded = true
+script/script = ExtResource( 4 )
+
+[node name="goal" parent="goal_controller" instance=ExtResource( 5 )]
+
+transform/pos = Vector2( 384, 768 )
+
+[node name="boundaries" parent="." instance=ExtResource( 6 )]
+
+visibility/visible = false
+
+[node name="walls" type="Node2D" parent="."]
+
+[node name="wall1" parent="walls" instance=ExtResource( 7 )]
+
+transform/pos = Vector2( 448, 576 )
+
+[node name="walls_switch" type="Node2D" parent="."]
+
+editor/display_folded = true
+script/script = ExtResource( 8 )
+
+[node name="group1" type="Node2D" parent="walls_switch"]
+
+editor/display_folded = true
+script/script = ExtResource( 9 )
+start_active = true
+
+[node name="group2" type="Node2D" parent="walls_switch"]
+
+editor/display_folded = true
+script/script = ExtResource( 9 )
+start_active = false
+
+[node name="hud" parent="." instance=ExtResource( 10 )]
+
+[node name="background" parent="." instance=ExtResource( 11 )]
+
+[node name="tutorial" type="Node2D" parent="."]
+
+script/script = SubResource( 1 )
+
+[node name="top_txt" type="HBoxContainer" parent="tutorial"]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 460.0
+margin/right = 512.0
+margin/bottom = 511.0
+custom_constants/separation = 20
+alignment = 1
+__meta__ = {
+"_edit_group_": true
+}
+
+[node name="Label" type="Label" parent="tutorial/top_txt"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 65.0
+margin/top = 0.0
+margin/right = 312.0
+margin/bottom = 50.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 1, 1, 0.666667 )
+text = "Get to the"
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="Label2" type="Label" parent="tutorial/top_txt"]
+
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 332.0
+margin/top = 0.0
+margin/right = 447.0
+margin/bottom = 50.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 0.835294, 0, 1 )
+text = "Goal"
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+

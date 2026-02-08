@@ -1,0 +1,44 @@
+[gd_resource type="CanvasItemMaterial" load_steps=2 format=1]
+
+[sub_resource type="CanvasItemShader" id=1]
+
+_code = {
+"fragment": "uniform color c;
+uniform color shine;
+uniform color bright_shine;
+uniform float shine_pos;
+uniform float x_px;
+uniform float y_px;
+
+// Calculate shine area
+float shine_fade = 0.6*100.0;
+float shine_thickness = 0.2*100.0;
+float px_pos = UV.x*x_px + UV.y*y_px;
+float in_shine = smoothstep(shine_pos - shine_fade, shine_pos - shine_thickness, px_pos) - smoothstep(shine_pos + shine_thickness, shine_pos + shine_fade, px_pos);
+
+// Calculate in shine border
+float border_thickness = 0.06*100.0;
+float in_shine_border = clamp( step(UV.y*y_px, border_thickness) + step(x_px - border_thickness, UV.x*x_px), 0.0, 1.0) * step(shine_pos - (shine_fade+shine_thickness)/1.5, px_pos) * step(px_pos, shine_pos + (shine_fade+shine_thickness)/2.5);
+
+color c_out = mix(c, shine, in_shine);
+c_out = mix(c_out, bright_shine, in_shine_border);
+
+COLOR = c_out;",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[resource]
+
+shader/shader = SubResource( 1 )
+shader/shading_mode = 0
+shader_param/c = Color( 1, 0.835294, 0, 1 )
+shader_param/shine = Color( 1, 0.938235, 0.625, 1 )
+shader_param/bright_shine = Color( 1, 0.985846, 0.914063, 1 )
+shader_param/shine_pos = 100.0
+shader_param/x_px = 100.0
+shader_param/y_px = 100.0
+

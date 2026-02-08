@@ -1,0 +1,22 @@
+[gd_resource type="CanvasItemShader" format=1]
+
+[resource]
+
+_code = {
+"fragment": "uniform float wall_thickness;
+uniform float radius;
+
+// Background colour
+color bg = vec4(texscreen(SCREEN_UV), 1);
+
+// Check if location is within border and circle
+float is_in_border = step(wall_thickness, UV.x) * step(wall_thickness, UV.y) * step(UV.x, 1.0 - wall_thickness) * step(UV.y, 1.0 - wall_thickness) * step(distance(vec2(0.5, 0.5), UV), radius);
+
+COLOR = mix(SRC_COLOR, bg, is_in_border);",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+

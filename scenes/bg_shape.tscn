@@ -1,0 +1,104 @@
+[gd_scene load_steps=6 format=1]
+
+[ext_resource path="res://scripts/bg_shape.gd" type="Script" id=1]
+
+[sub_resource type="CanvasItemShader" id=1]
+
+_code = {
+"fragment": "uniform float opacity = 1.0;
+COLOR.a *= opacity;",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[sub_resource type="CanvasItemMaterial" id=2]
+
+shader/shader = SubResource( 1 )
+shader/shading_mode = 0
+shader_param/opacity = 1.0
+
+[sub_resource type="GDScript" id=3]
+
+script/source = "extends Tween
+
+func _ready():
+	pass
+
+func start_tween(from, to, duration):
+	interpolate_property(get_parent(),
+				\"transform/pos\",
+				from,
+				to,
+				duration,
+				TRANS_LINEAR,
+				EASE_IN)
+	start()
+	pass
+"
+
+[sub_resource type="GDScript" id=4]
+
+script/source = "extends Tween
+
+func _ready():
+	pass
+
+func fade_in(duration):
+	interpolate_property(get_parent().get_material(),
+				\"shader_param/opacity\",
+				0.0,
+				1.0,
+				duration,
+				TRANS_LINEAR,
+				EASE_OUT)
+	start()
+	pass
+
+func fade_out(duration):
+	interpolate_property(get_parent().get_material(),
+				\"shader_param/opacity\",
+				1.0,
+				0.0,
+				duration,
+				TRANS_LINEAR,
+				EASE_IN)
+	start()
+	pass"
+
+[node name="bg_shape" type="Polygon2D"]
+
+material/material = SubResource( 2 )
+polygon = Vector2Array(  )
+uv = Vector2Array(  )
+color = Color( 1, 1, 1, 1 )
+vertex_colors = ColorArray(  )
+offset = Vector2( 0, 0 )
+texture/texture = null
+texture/offset = Vector2( 0, 0 )
+texture/scale = Vector2( 1, 1 )
+texture/rotation = 0.0
+invert/enable = false
+invert/border = 100.0
+script/script = ExtResource( 1 )
+is_top = false
+
+[node name="twn_pos" type="Tween" parent="."]
+
+playback/process_mode = 1
+playback/active = false
+playback/repeat = false
+playback/speed = 1.0
+script/script = SubResource( 3 )
+
+[node name="twn_fade" type="Tween" parent="."]
+
+playback/process_mode = 1
+playback/active = false
+playback/repeat = false
+playback/speed = 1.0
+script/script = SubResource( 4 )
+
+

@@ -1,0 +1,14 @@
+l_sbga_12k.tscn
+l_sbgaxy_07k.tscn
+l_sbgaxy_05k.tscn
+l_sxy_01k.tscn
+l_sbgaxy_04k.tscn
+
+l_sgay_01k.tscn
+l_sbgaxy_06k.tscn
+l_sgx_01k.tscn
+
+l_sbgax_02k.tscn
+l_sbgaxy_02k.tscn
+l_sbgay_01k.tscn
+l_sbay_01k.tscn

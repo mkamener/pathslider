@@ -1,0 +1,17 @@
+# Hard
+l_sbga_12.tscn
+l_sbgaxy_07.tscn
+l_sbgaxy_05.tscn
+l_sxy_01.tscn
+l_sbgaxy_04.tscn
+
+# Harder
+l_sgay_01.tscn
+l_sbgaxy_06.tscn
+l_sgx_01.tscn
+
+# Hardest
+l_sbgax_02.tscn
+l_sbgaxy_02.tscn
+l_sbgay_01.tscn
+l_sbay_01.tscn

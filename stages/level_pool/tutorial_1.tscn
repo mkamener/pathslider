@@ -1,0 +1,180 @@
+[gd_scene load_steps=18 format=1]
+
+[ext_resource path="res://scripts/level.gd" type="Script" id=1]
+[ext_resource path="res://scenes/camera.tscn" type="PackedScene" id=2]
+[ext_resource path="res://scenes/player.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scripts/goal_controller.gd" type="Script" id=4]
+[ext_resource path="res://scenes/goal.tscn" type="PackedScene" id=5]
+[ext_resource path="res://scenes/boundaries.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scripts/walls_switch.gd" type="Script" id=7]
+[ext_resource path="res://scripts/wall_group.gd" type="Script" id=8]
+[ext_resource path="res://scripts/wall_group_4cycle.gd" type="Script" id=9]
+[ext_resource path="res://scenes/hud.tscn" type="PackedScene" id=10]
+[ext_resource path="res://scenes/background.tscn" type="PackedScene" id=11]
+[ext_resource path="res://fonts/tutorial_1.fnt" type="BitmapFont" id=12]
+
+[sub_resource type="GDScript" id=1]
+
+script/source = "extends Container
+
+func _ready():
+	if !save_manager.get_setting(\"tutorial_complete\"):
+		var hud = utils.get_main_node().get_node(\"hud\")
+		var bottom_cntr = hud.get_node(\"avail_screen\").get_node(\"bottom_cntr\")
+		for child in bottom_cntr.get_children():
+			child.disable_button()
+	pass
+"
+
+[sub_resource type="CanvasItemShader" id=2]
+
+_code = {
+"fragment": "uniform float x;
+uniform float w;
+
+color c = COLOR;
+float frac = smoothstep(x-w-0.01, x-w, SCREEN_UV.x) - smoothstep(x+w, x+w+0.01, SCREEN_UV.x);
+
+float is_text = step(0.1, c.a);
+float a = is_text*(c.a*2.5);
+
+c.a = mix(c.a, a, frac);
+
+COLOR = c;",
+"fragment_ofs": 0,
+"light": "",
+"light_ofs": 0,
+"vertex": "",
+"vertex_ofs": 0
+}
+
+[sub_resource type="CanvasItemMaterial" id=3]
+
+shader/shader = SubResource( 2 )
+shader/shading_mode = 0
+shader_param/x = 0.0
+shader_param/w = 0.08
+
+[sub_resource type="Animation" id=4]
+
+length = 4.0
+loop = true
+step = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("tutorial_txt:material/material:shader_param/x")
+tracks/0/interp = 1
+tracks/0/imported = false
+tracks/0/keys = {
+"times": FloatArray( 0, 0.6, 1.6, 1.7, 2.7, 2.71 ),
+"transitions": FloatArray( 1, 1, 0, 1, 0, 0 ),
+"update": 0,
+"values": [ 0.0, 0.0, 1.0, 0.0, 1.0, 0.0 ]
+}
+
+[sub_resource type="GDScript" id=5]
+
+script/source = "extends AnimationPlayer
+
+func _ready():
+	play(\"text_shader\")
+	pass
+"
+
+[node name="level" type="Node"]
+
+script/script = ExtResource( 1 )
+gold = 1
+silver = 1
+
+[node name="camera" parent="." instance=ExtResource( 2 )]
+
+[node name="player" parent="." instance=ExtResource( 3 )]
+
+transform/pos = Vector2( 64, 512 )
+
+[node name="goal_controller" type="Node2D" parent="."]
+
+script/script = ExtResource( 4 )
+
+[node name="goal" parent="goal_controller" instance=ExtResource( 5 )]
+
+transform/pos = Vector2( 448, 512 )
+
+[node name="boundaries" parent="." instance=ExtResource( 6 )]
+
+visibility/visible = false
+
+[node name="walls" type="Node2D" parent="."]
+
+[node name="walls_switch" type="Node2D" parent="."]
+
+editor/display_folded = true
+script/script = ExtResource( 7 )
+
+[node name="group1" type="Node2D" parent="walls_switch"]
+
+editor/display_folded = true
+script/script = ExtResource( 8 )
+start_active = true
+
+[node name="group2" type="Node2D" parent="walls_switch"]
+
+editor/display_folded = true
+script/script = ExtResource( 8 )
+start_active = false
+
+[node name="group3" type="Node2D" parent="walls_switch"]
+
+script/script = ExtResource( 9 )
+start_state = 0
+
+[node name="hud" parent="." instance=ExtResource( 10 )]
+
+[node name="background" parent="." instance=ExtResource( 11 )]
+
+[node name="tutorial" type="Container" parent="."]
+
+focus/ignore_mouse = false
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 2
+margin/left = 0.0
+margin/top = 600.0
+margin/right = 512.0
+margin/bottom = 650.0
+script/script = SubResource( 1 )
+
+[node name="tutorial_txt" type="Label" parent="tutorial"]
+
+material/material = SubResource( 3 )
+anchor/right = 1
+anchor/bottom = 1
+focus/ignore_mouse = true
+focus/stop_mouse = true
+size_flags/horizontal = 2
+size_flags/vertical = 0
+margin/left = 0.0
+margin/top = 0.0
+margin/right = 0.0
+margin/bottom = 0.0
+custom_fonts/font = ExtResource( 12 )
+custom_colors/font_color = Color( 1, 1, 1, 0.295098 )
+text = "Press right"
+align = 1
+percent_visible = 1.0
+lines_skipped = 0
+max_lines_visible = -1
+
+[node name="anim" type="AnimationPlayer" parent="tutorial"]
+
+playback/process_mode = 1
+playback/default_blend_time = 0.0
+root/root = NodePath("..")
+anims/text_shader = SubResource( 4 )
+playback/active = true
+playback/speed = 1.0
+blend_times = [  ]
+autoplay = ""
+script/script = SubResource( 5 )
+
+
